@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor Word - Tema Pastel PRO (v7.3 Master Glass)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Paleta Pastel e Variáveis */
+        :root {
+            --pastel-pink: #FADADD;
+            --pastel-blue: #AEC6CF;
+            --pastel-green: #77DD77;
+            --pastel-yellow: #FDFD96;
+            --pastel-purple: #C3B1E1;
+            --pastel-orange: #FFB347;
+            --pastel-red: #FF6961;
+            
+            --bg-color: #f4f4f9;
+            /* EFEITO TRANSLÚCIDO: Usando RGBA para transparência (85%) */
+            --ribbon-bg: rgba(174, 198, 207, 0.85); 
+            --dropdown-bg: rgba(255, 255, 255, 0.95); 
+            --bar-border: rgba(157, 181, 192, 0.5); 
+            
+            --border-color: #dcdcdc;
+            --text-color: #333;
+            
+            /* CORREÇÃO DO FUNDO: Separa a cor do usuário da cor real exibida */
+            --user-page-bg: #ffffff;
+            --page-bg: var(--user-page-bg);
+            --page-text: #000000;
+        }
+
+        body.dark-mode {
+            --bg-color: #1e1e1e;
+            --ribbon-bg: rgba(43, 75, 90, 0.85); 
+            --dropdown-bg: rgba(45, 45, 45, 0.95);
+            --bar-border: rgba(26, 47, 58, 0.5);
+            --border-color: #444;
+            --text-color: #eee;
+            --page-bg: #2b2b2b;
+            --page-text: #e0e0e0;
+        }
+        
+        body.abyss-mode {
+            --bg-color: #000000;
+            --ribbon-bg: rgba(0, 0, 0, 0.85); 
+            --dropdown-bg: rgba(15, 15, 15, 0.95);
+            --bar-border: rgba(40, 40, 40, 0.5);
+            --border-color: #222;
+            --text-color: #eee;
+            --page-bg: #000000;
+            --page-text: #e0e0e0;
+        }
+        
+        /* NOVOS MODOS TEMÁTICOS */
+        body.rosa-mode {
+            --bg-color: #fcfcfc;
+            --ribbon-bg: rgba(255, 218, 225, 0.9); 
+            --dropdown-bg: rgba(255, 255, 255, 0.95);
+            --bar-border: rgba(240, 190, 200, 0.5);
+            --border-color: #f0c0c8;
+            --text-color: #333;
+        }
+
+        body.sol-mode {
+            --bg-color: #fcfcfc;
+            --ribbon-bg: rgba(255, 244, 180, 0.9); 
+            --dropdown-bg: rgba(255, 255, 255, 0.95);
+            --bar-border: rgba(240, 230, 140, 0.5);
+            --border-color: #e6da73;
+            --text-color: #333;
+        }
+
+        body.jardim-mode {
+            --bg-color: #fcfcfc;
+            --ribbon-bg: rgba(175, 238, 222, 0.9); 
+            --dropdown-bg: rgba(255, 255, 255, 0.95);
+            --bar-border: rgba(140, 215, 195, 0.5);
+            --border-color: #a0ebd5;
+            --text-color: #333;
+        }
+
+        body.ceu-mode {
+            --bg-color: #f0f8ff;
+            --ribbon-bg: rgba(137, 207, 240, 0.9); 
+            --dropdown-bg: rgba(255, 255, 255, 0.95);
+            --bar-border: rgba(137, 207, 240, 0.5);
+            --border-color: #89cff0;
+            --text-color: #333;
+        }
+        
+        /* INVERSÃO INTELIGENTE: Impede que o texto formatado como PRETO desapareça nos modos escuros */
+        body.dark-mode font[color="#000000"], body.abyss-mode font[color="#000000"],
+        body.dark-mode span[style*="color: #000000"], body.abyss-mode span[style*="color: #000000"],
+        body.dark-mode span[style*="color: rgb(0, 0, 0)"], body.abyss-mode span[style*="color: rgb(0, 0, 0)"] {
+            color: #e0e0e0 !important;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); 
+            display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; transition: background-color 0.3s; 
+        }
+
+        .editor-app { width: 100%; height: 100%; flex: 1; display: flex; flex-direction: column; overflow: hidden; background-color: transparent; }
+
+        /* FAIXA DE OPÇÕES (RIBBON) - Com efeito Blur */
+        .ribbon { 
+            background-color: var(--ribbon-bg); border-bottom: 1px solid var(--bar-border); 
+            display: flex; flex-wrap: nowrap; flex-shrink: 0; padding: 8px 10px; gap: 10px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03); z-index: 100; transition: background-color 0.3s; 
+            overflow-x: auto; overflow-y: hidden; align-items: stretch;
+            backdrop-filter: blur(10px); /* Efeito de vidro */
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .ribbon::-webkit-scrollbar { height: 6px; }
+        .ribbon::-webkit-scrollbar-track { background: transparent; }
+        .ribbon::-webkit-scrollbar-thumb { background: var(--bar-border); border-radius: 4px; }
+        
+        .ribbon-group { display: flex; flex-direction: column; border-right: 1px solid var(--bar-border); padding-right: 10px; min-width: fit-content; justify-content: space-between; }
+        .ribbon-content { display: flex; flex-direction: column; gap: 5px; flex-grow: 1; justify-content: flex-start; }
+        .ribbon-row { display: flex; gap: 4px; align-items: center; }
+        .ribbon-label { text-align: center; font-size: 11px; color: var(--text-color); opacity: 0.7; margin-top: auto; padding-top: 6px; padding-bottom: 2px; font-weight: 500;}
+
+        button, select, input[type="text"], input[type="file"] { background-color: rgba(255,255,255,0.2); border: 1px solid transparent; border-radius: 4px; padding: 4px 6px; cursor: pointer; color: var(--text-color); font-size: 13px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        select, input[type="text"] { border: 1px solid var(--bar-border); background-color: var(--dropdown-bg); padding: 3px; cursor: text; }
+        
+        button:hover { background-color: rgba(0,0,0,0.1); border-color: rgba(0,0,0,0.1); }
+        body.dark-mode button, body.abyss-mode button { background-color: rgba(255,255,255,0.05); }
+        body.dark-mode button:hover, body.abyss-mode button:hover { background-color: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2);}
+        
+        /* Botões mais claros nos modos temáticos para destaque */
+        body.rosa-mode button, body.sol-mode button, body.jardim-mode button, body.ceu-mode button { background-color: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.4); }
+        body.rosa-mode button:hover, body.sol-mode button:hover, body.jardim-mode button:hover, body.ceu-mode button:hover { background-color: rgba(255, 255, 255, 0.95); border-color: rgba(255, 255, 255, 0.8); }
+
+        button:active { background-color: rgba(0,0,0,0.2); }
+        button.ativo { background-color: var(--pastel-yellow); border-color: #e5e571; color: #333; }
+        
+        /* NOVO ESTILO: Botões de formatação ativados */
+        button.format-ativo { background-color: var(--dropdown-bg); border-color: var(--bar-border); color: var(--text-color); box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+
+        /* Destaque forte para os botões ativados nos modos Escuro e Abismo */
+        body.dark-mode button.format-ativo, body.abyss-mode button.format-ativo {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);
+            color: #fff;
+        }
+
+        /* Destaque para os botões ativados nos modos Pastéis (Rosa, Sol, Jardim, Céu) */
+        body.rosa-mode button.format-ativo, body.sol-mode button.format-ativo, body.jardim-mode button.format-ativo, body.ceu-mode button.format-ativo {
+            background-color: #ffffff;
+            border-color: rgba(0, 0, 0, 0.2);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .grupo-arquivo button:hover { background-color: var(--pastel-red); color: #fff; border-color: #e6524a; }
+        .grupo-fonte button:hover { background-color: var(--pastel-pink); color: #333; border-color: #e6c5c8; } 
+        .grupo-paragrafo button:hover { background-color: var(--pastel-yellow); color: #333; border-color: #e5e571; }
+        .grupo-inserir button:hover, .grupo-inserir select:hover { background-color: var(--pastel-green); color: #333; border-color: #5bc25b; }
+        .grupo-layout button:hover, .grupo-layout select:hover { background-color: var(--pastel-purple); color: #fff; border-color: #a391c1; }
+        .grupo-revisao button:hover { background-color: var(--pastel-orange); color: #fff; border-color: #e6a13c; }
+        
+        .hidden-input { display: none !important; }
+
+        /* MENUS FLUTUANTES */
+        .color-picker-container { position: relative; display: inline-block; }
+        .color-dropdown { display: none; position: absolute; background: var(--dropdown-bg); border: 1px solid var(--bar-border); box-shadow: 0 4px 15px rgba(0,0,0,0.3); padding: 10px; z-index: 9999; border-radius: 6px; backdrop-filter: blur(15px); }
+        .color-dropdown.show { display: block; }
+        .color-grid { display: grid; gap: 6px; margin-bottom: 8px; }
+        .color-swatch { width: 24px; height: 24px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.15); padding: 0; cursor: pointer; transition: transform 0.1s; }
+        .color-swatch:hover { transform: scale(1.15); box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2; }
+        .btn-clear-color { width: 100%; font-size: 11px; padding: 5px; border: 1px solid var(--bar-border); background: rgba(255,255,255,0.3); border-radius: 4px; }
+        .dropdown-section-title { font-size: 11px; color: #888; margin-bottom: 5px; margin-top: 5px; text-align: left; font-weight: bold; }
+        .font-color-icon { font-family: 'Times New Roman', Times, serif; font-weight: bold; font-size: 14px; border-bottom: 3px solid #000000; line-height: 1; padding-bottom: 1px; }
+
+        /* --- NOVA SEÇÃO DE CSS PARA MENUS FLUTUANTES NO RIBBON --- */
+        .floating-icon-menu-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .floating-box.floating-box-ribbon-menu {
+            position: absolute; 
+            z-index: 10000; 
+            width: auto;
+            min-width: 150px;
+            height: auto;
+            min-height: fit-content;
+            background: rgba(255, 255, 255, 0.98); 
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--bar-border);
+        }
+
+        .floating-box.floating-box-ribbon-menu .floating-box-header {
+            background: rgba(0,0,0,0.05); 
+            height: 18px;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+        }
+
+        .floating-box.floating-box-ribbon-menu .floating-box-content {
+            color: black;
+            padding: 8px 10px;
+            white-space: nowrap; 
+        }
+
+        .floating-box.hidden {
+            display: none !important;
+        }
+
+        /* WORKSPACE */
+        .workspace-wrapper { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
+        .workspace-container { flex: 1; min-height: 0; background-color: var(--bg-color); overflow-y: auto; overflow-x: auto; display: flex; flex-direction: column; align-items: center; scroll-behavior: smooth; }
+        .workspace { padding: 40px; min-width: min-content; display: flex; flex-direction: column; align-items: center; gap: 30px; width: 100%; }
+        .workspace.side-by-side { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+
+        /* PÁGINA FÍSICA */
+        .page {
+            width: 21cm; max-width: 21cm; height: 29.7cm; max-height: 29.7cm; background-color: var(--page-bg); box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+            font-size: 11pt; font-family: 'Arial', sans-serif; line-height: 1.5; color: var(--page-text);
+            flex-shrink: 0; position: relative; display: flex; flex-direction: column; transition: transform 0.2s, background-color 0.3s, color 0.3s;
+        }
+        .page:focus-within { outline: 2px solid var(--pastel-blue); }
+
+        /* ORIENTAÇÃO E MARGENS */
+        .page.paisagem { width: 29.7cm; max-width: 29.7cm; height: 21cm; max-height: 21cm; }
+        .page.margem-estreita .page-content { padding: 0 1.27cm; }
+        .page.margem-estreita .page-header { padding: 1.25cm 1.27cm 0 1.27cm; }
+        .page.margem-estreita .page-footer { padding: 0 1.27cm 1.25cm 1.27cm; }
+        .page.margem-larga .page-content { padding: 0 3.5cm; }
+        .page.margem-larga .page-header { padding: 1.25cm 3.5cm 0 3.5cm; }
+        .page.margem-larga .page-footer { padding: 0 3.5cm 1.25cm 3.5cm; }
+
+        /* BARRA DE STATUS - Translúcida */
+        .status-bar { 
+            height: 32px; background-color: var(--ribbon-bg); color: var(--text-color); 
+            display: flex; align-items: center; padding: 0 15px; font-size: 12px; flex-shrink: 0; 
+            border-top: 1px solid var(--bar-border); gap: 20px; z-index: 100; transition: background-color 0.3s;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+
+        .zoom-controls { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+        .zoom-controls button { padding: 0 8px; font-weight: bold; background: rgba(255,255,255,0.3); border: none; }
+        #auto-save-status { font-style: italic; opacity: 0.7; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-box { background: var(--dropdown-bg); border: 2px solid var(--pastel-purple); padding: 20px; border-radius: 8px; width: 300px; display: flex; flex-direction: column; gap: 10px; color: var(--text-color); backdrop-filter: blur(10px); }
+
+        /* OUTROS ELEMENTOS... */
+        .page-content { flex-grow: 1; outline: none; overflow: hidden !important; overflow-wrap: break-word !important; word-wrap: break-word !important; padding: 0 2.5cm; z-index: 2; display: flex; flex-direction: column; }
+        .page-header { min-height: 2.5cm; padding: 1.25cm 2.5cm 0 2.5cm; color: #888; outline: none; z-index: 2; }
+        .page-footer { min-height: 2.5cm; padding: 0 2.5cm 1.25cm 2.5cm; color: #888; outline: none; display: flex; justify-content: space-between; align-items: flex-end; z-index: 2; }
+        .watermark-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 1; pointer-events: none; opacity: 0.15; font-size: 100pt; color: #888; transform: rotate(-45deg); user-select: none; white-space: nowrap; font-weight: bold; }
+        .floating-box { position: absolute; width: 200px; min-height: 100px; background: white; border: 1px solid var(--pastel-blue); box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 50; display: flex; flex-direction: column; color: black; }
+        .floating-box-header { height: 15px; background: #e0e0e0; cursor: move; display: flex; justify-content: flex-end; align-items: center; padding-right: 5px; }
+        .floating-box-content { padding: 10px; flex-grow: 1; outline: none; }
+        .comment-mark { background-color: var(--pastel-yellow); cursor: pointer; border-bottom: 2px solid orange; }
+        .comment-sidebar { position: absolute; right: -250px; top: 0; width: 230px; height: 100%; pointer-events: none; }
+        .comment-card { pointer-events: auto; background: #fffcf0; border-left: 4px solid var(--pastel-orange); padding: 10px; font-size: 10pt; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; border-radius: 0 4px 4px 0; color: #333; position: relative; }
+        .comment-card textarea { width: 100%; border: none; background: transparent; font-family: inherit; resize: vertical; outline: none; margin-top: 5px; }
+        .notas-rodape-area { border-top: 1px solid var(--text-color); margin-top: auto; padding-top: 5px; font-size: 9pt; min-height: min-content; }
+
+        /* =========================
+           MOSTRAR TUDO (Marcas de formatação Globais)
+           ========================= */
+        /* Espaços */
+        .space-mark { display: inline; white-space: pre-wrap; } /* CORREÇÃO: pre-wrap evita que o cursor trave ao digitar */
+        body.mostrar-tudo-ativo .space-mark { position: relative; }
+        body.mostrar-tudo-ativo .space-mark::before {
+            content: "·";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #2b78e4;
+            opacity: 0.6;
+            pointer-events: none;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        /* Quebra de Página */
+        body.mostrar-tudo-ativo .page {
+            margin-bottom: 40px !important;
+        }
+        body.mostrar-tudo-ativo .page:not(:last-child)::after {
+            content: ":::::::::: QUEBRA DE PÁGINA ::::::::::";
+            display: block;
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #2b78e4;
+            opacity: 0.8;
+            font-size: 11px;
+            letter-spacing: 2px;
+            pointer-events: none;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        /* Parágrafos, Títulos e Listas */
+        body.mostrar-tudo-ativo .page-content p::after,
+        body.mostrar-tudo-ativo .page-content div::after,
+        body.mostrar-tudo-ativo .page-content h1::after,
+        body.mostrar-tudo-ativo .page-content h2::after,
+        body.mostrar-tudo-ativo .page-content h3::after,
+        body.mostrar-tudo-ativo .page-content h4::after,
+        body.mostrar-tudo-ativo .page-content h5::after,
+        body.mostrar-tudo-ativo .page-content h6::after,
+        body.mostrar-tudo-ativo .page-content li::after {
+            content: "¶";
+            color: #2b78e4;
+            opacity: 0.6;
+            margin-left: 2px;
+            pointer-events: none;
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* Linhas em branco (força mostrar pilcrow se estiver vazio) */
+        body.mostrar-tudo-ativo .page-content p:empty::after,
+        body.mostrar-tudo-ativo .page-content div:empty::after {
+            content: "¶";
+            color: #2b78e4;
+            opacity: 0.6;
+            font-weight: normal;
+        }
+
+        /* Indicador sutil de quebra de linha manual (Shift+Enter) */
+        body.mostrar-tudo-ativo .page-content br {
+            content: "↵";
+            color: #2b78e4;
+            opacity: 0.6;
+            display: inline-block;
+            pointer-events: none;
+        }
+
+        /* =========================
+           🖨️ CORREÇÃO DE FORMATO DE IMPRESSÃO (Imprime Todas as Páginas)
+           ========================= */
+        @media print {
+            html, body { 
+                background-color: white !important; 
+                color: black !important; 
+                margin: 0 !important; 
+                padding: 0 !important; 
+                height: auto !important; 
+                overflow: visible !important; 
+                -webkit-print-color-adjust: exact; 
+                print-color-adjust: exact; 
+            }
+            .ribbon, .status-bar, .comment-sidebar, .floating-box-header { display: none !important; }
+            .editor-app, .workspace-wrapper, .workspace-container, .workspace { 
+                display: block !important; 
+                height: auto !important; 
+                overflow: visible !important; 
+                background-color: white !important; 
+                padding: 0 !important; 
+                margin: 0 !important;
+                width: 100% !important;
+            }
+            .workspace { transform: none !important; zoom: 1 !important; }
+            .page { 
+                box-shadow: none !important; 
+                border: none !important; 
+                page-break-after: always !important; 
+                page-break-inside: avoid !important;
+                background-color: white !important; 
+                color: black !important; 
+                margin: 0 auto !important;
+                height: 29.7cm !important; 
+                max-height: 29.7cm !important; 
+                width: 21cm !important;
+                max-width: 21cm !important;
+                overflow: hidden !important;
+                position: relative !important;
+                float: none !important;
+            }
+            .page.paisagem { 
+                width: 29.7cm !important; 
+                max-width: 29.7cm !important; 
+                height: 21cm !important; 
+                max-height: 21cm !important; 
+            }
+            @page { margin: 0; size: A4; } 
+        }
+
+        /* =========================
+           📱 MODO CELULAR (RESPONSIVO)
+           ========================= */
+        @media (max-width: 768px) {
+            body { overflow: auto; }
+            .ribbon { flex-wrap: wrap; gap: 5px; padding: 6px; justify-content: flex-start; }
+            .ribbon-group { border-right: none; padding-right: 0; flex: 1 1 100%; }
+            .ribbon-label { display: none; }
+            .ribbon-row { flex-wrap: wrap; justify-content: flex-start; }
+            button, select { font-size: 12px; padding: 6px; }
+            .workspace { padding: 10px; gap: 15px; }
+            .page { width: 100% !important; max-width: 100% !important; height: auto !important; max-height: none !important; border-radius: 8px; }
+            .page-content { padding: 10px !important; }
+            .page-header, .page-footer { padding: 10px !important; }
+            .comment-sidebar { display: none; }
+            .status-bar { flex-wrap: wrap; gap: 10px; height: auto; padding: 8px; font-size: 11px; }
+            .zoom-controls { width: 100%; justify-content: center; }
+            .floating-box { width: 90% !important; left: 5% !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <input type="file" id="file-abrir" class="hidden-input" accept=".html,.txt">
+    <input type="file" id="file-imagem" class="hidden-input" accept="image/*">
+
+    <div class="editor-app">
+        <div class="ribbon">
+            
+            <div class="ribbon-group grupo-arquivo">
+                <div class="ribbon-content">
+                    <div class="ribbon-row">
+                        <button onclick="document.getElementById('file-abrir').click()" title="Abrir HTML"><i class="fas fa-folder-open"></i></button>
+                        <button onclick="salvarDocumentoHTML()" title="Salvar HTML (Ctrl+S)"><i class="fas fa-save"></i></button>
+                        <button onclick="exportarWord()" title="Exportar Word"><i class="fas fa-file-word"></i> </button>
+                        <button onclick="window.print()" title="Imprimir (Ctrl+P)"><i class="fas fa-print"></i></button>
+                    </div>
+                    <div class="ribbon-row">
+                        <button onclick="customUndo()" title="Desfazer (Ctrl+Z)"><i class="fas fa-undo"></i></button>
+                        <button onclick="customRedo()" title="Refazer (Ctrl+Y)"><i class="fas fa-redo"></i></button>
+                        <button onclick="gerarPDFReal()" title="Gerar PDF"><i class="fas fa-file-pdf"></i> </button>
+                    </div>
+                </div>
+                <div class="ribbon-label">Arquivo</div>
+            </div>
+            
+            <div class="ribbon-group grupo-fonte">
+                <div class="ribbon-content">
+                    <div class="ribbon-row">
+                        <select onchange="aplicarEstiloRapido(this.value); this.selectedIndex=0;" style="width: 45px;">
+                            <option value="" disabled selected>&#9733;</option>
+                            <option value="normal">Normal</option><option value="titulo">Título Principal</option>
+                            <option value="citacao">Citação (Recuo)</option><option value="codigo">Código</option>
+                        </select>
+                        <select onchange="executarComando('fontName', this.value)" style="width: 110px;">
+                            <option value="Arial" selected>Aptos (Corpo)</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Courier New">Courier New</option>
+                            <option value="Verdana">Verdana</option>
+                            <option value="Amatic SC">Amatic SC</option>
+                            <option value="Dreaming Outloud Script Pro">Dreaming Outloud Script Pro</option>
+                        </select>
+                        <select onchange="executarComando('fontSize', this.value)" style="width: 50px;">
+                            <option value="2">10</option><option value="3" selected>11</option><option value="4">12</option><option value="5">14</option><option value="6">18</option>
+                        </select>
+                        <button onclick="mudarTamanhoFonte(1)"><b>A&uarr;</b></button>
+                        <button onclick="mudarTamanhoFonte(-1)"><b>A&darr;</b></button>
+                        <button onclick="ativarPincel()" id="btn-pincel" title="Pincel (Ctrl+Shift+C)"><i class="fas fa-paint-brush"></i></button>
+                        <button onclick="executarComando('removeFormat')"><i class="fas fa-eraser"></i></button>
+                    </div>
+                    <div class="ribbon-row">
+                        <button id="btn-bold" onclick="executarComando('bold')"><b>N</b></button>
+                        <button id="btn-italic" onclick="executarComando('italic')"><i>I</i></button>
+                        <button id="btn-underline" onclick="executarComando('underline')"><u>S</u></button>
+                        <button id="btn-strikeThrough" onclick="executarComando('strikeThrough')"><s>ab</s></button>
+                        <button id="btn-subscript" onclick="executarComando('subscript')">X<sub><sub>2</sub></sub></button>
+                        <button id="btn-superscript" onclick="executarComando('superscript')">X<sup><sup>2</sup></sup></button>
+                        
+                        <div class="color-picker-container">
+                            <button onclick="toggleDropdown(event, 'case-dropdown')" title="Maiúsculas e Minúsculas"><b>Aa</b> <i class="fas fa-chevron-down" style="font-size: 8px;"></i></button>
+                        </div>
+                        
+                        <div style="width: 5px;"></div>
+                        
+                        <div class="color-picker-container">
+                            <button onclick="toggleDropdown(event, 'hl-dropdown')" title="Marca Texto"><i class="fas fa-highlighter"></i> <i class="fas fa-chevron-down" style="font-size: 8px;"></i></button>
+                        </div>
+                        <div class="color-picker-container">
+                            <button onclick="toggleDropdown(event, 'font-dropdown')" title="Cor da Fonte" id="btn-font-color"><span class="font-color-icon">A</span> <i class="fas fa-chevron-down" style="font-size: 8px;"></i></button>
+                        </div>
+                        
+                        <div style="width: 5px;"></div>
+                        
+                        <button onclick="ordenarTexto('alpha')" title="Ordem Alfabética (A-Z)"><i class="fas fa-sort-alpha-down"></i></button>
+                        <button onclick="ordenarTexto('numeric')" title="Ordem Numérica (1-9)"><i class="fas fa-sort-numeric-down"></i></button>
+                        <div style="width: 5px;"></div>
+                        <button id="btn-mostrar-tudo" onclick="toggleMostrarTudo()" title="Mostrar Tudo (Ctrl+*)"><i class="fas fa-paragraph"></i></button>
+                    </div>
+                </div>
+                <div class="ribbon-label">Fonte & Estilos</div>
+            </div>
+
+            <div class="ribbon-group grupo-paragrafo">
+                <div class="ribbon-content">
+                    <div class="ribbon-row">
+                        <button id="btn-insertUnorderedList" onclick="executarComando('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+                        <button id="btn-insertOrderedList" onclick="executarComando('insertOrderedList')"><i class="fas fa-list-ol"></i></button>
+                        <button onclick="executarComando('outdent')"><i class="fas fa-outdent"></i></button>
+                        <button onclick="executarComando('indent')"><i class="fas fa-indent"></i></button>
+                        <button onclick="ajustarMargemParagrafo('top', 10)" title="Espaço Antes"><i class="fas fa-arrow-up"></i></button>
+                        <button onclick="ajustarMargemParagrafo('bottom', 10)" title="Espaço Depois"><i class="fas fa-arrow-down"></i></button>
+                    </div>
+                    <div class="ribbon-row">
+                        <button id="btn-justifyLeft" onclick="executarComando('justifyLeft')"><i class="fas fa-align-left"></i></button>
+                        <button id="btn-justifyCenter" onclick="executarComando('justifyCenter')"><i class="fas fa-align-center"></i></button>
+                        <button id="btn-justifyRight" onclick="executarComando('justifyRight')"><i class="fas fa-align-right"></i></button>
+                        <button id="btn-justifyFull" onclick="executarComando('justifyFull')"><i class="fas fa-align-justify"></i></button>
+                        <select onchange="aplicarEspacamentoLinha(this.value)">
+                            <option value="1">1,0</option><option value="1.15">1,15</option><option value="1.5" selected>1,5</option><option value="2">2,0</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="ribbon-label">Parágrafo</div>
+            </div>
+
+            <div class="ribbon-group grupo-inserir">
+                <div class="ribbon-content">
+                    <div class="ribbon-row">
+                        <button onclick="inserirTabelaDinamica()"><i class="fas fa-table"></i></button>
+                        <select onchange="inserirForma(this.value); this.selectedIndex=0;" style="width:46px;">
+                            <option value="" disabled selected>⛛</option><option value="retangulo">Retângulo</option><option value="circulo">Círculo</option>
+                        </select>
+                        <button onclick="abrirModalSimbolos()" title="Símbolos">&Omega;</button>
+                        <button onclick="inserirCaixaTexto()" title="Caixa Flutuante"><i class="fas fa-comment-alt"></i></button>
+                    </div>
+                    <div class="ribbon-row">
+                        <button onclick="document.getElementById('file-imagem').click()"><i class="fas fa-image"></i></button>
+                        <button onclick="adicionarLink()"><i class="fas fa-link"></i></button>
+                        <button onclick="inserirNotaRodape()" title="Nota de Rodapé">A<sup><sup>1</sup></sup></button>
+                        <button onclick="gerarSumario()" title="Sumário"><i class="fas fa-list-alt"></i></button>
+                    </div>
+                </div>
+                <div class="ribbon-label">Inserir</div>
+            </div>
+
+            <div class="ribbon-group grupo-layout">
+                <div class="ribbon-content">
+                    <div class="ribbon-row">
+                        
+                        <div class="floating-icon-menu-wrapper">
+                            <button class="floating-icon-menu-btn" onclick="toggleRibbonFloatingBox('orientacao-floating-box', this)" title="Orientação da Página"><i class="fas fa-portrait"></i> <i class="fas fa-chevron-down" style="font-size: 8px;"></i></button>
+                        </div>
+
+                        <div class="floating-icon-menu-wrapper">
+                            <button class="floating-icon-menu-btn" onclick="toggleRibbonFloatingBox('margem-floating-box', this)" title="Margens da Página"><i class="fas fa-ruler-combined"></i> <i class="fas fa-chevron-down" style="font-size: 8px;"></i></button>
+                        </div>
+
+                        <button onclick="toggleCapa()" id="btn-capa" title="Isolar Cabeçalho"><i class="far fa-file"></i></button>
+                    </div>
+                    <div class="ribbon-row">
+                        <div class="color-picker-container">
+                            <button onclick="toggleDropdown(event, 'page-color-dropdown')" title="Cor da Página"><i class="fas fa-fill-drip"></i></button>
+                        </div>
+                        
+                        <div class="floating-icon-menu-wrapper">
+                            <button class="floating-icon-menu-btn" onclick="toggleRibbonFloatingBox('borda-floating-box', this)" title="Bordas da Página"><i class="fas fa-border-all"></i> <i class="fas fa-chevron-down" style="font-size: 8px;"></i></button>
+                        </div>
+
+                        <button onclick="definirMarcaDagua()"><i class="fas fa-stamp"></i></button>
+                    </div>
+                </div>
+                <div class="ribbon-label">Página</div>
+            </div>
+            
+            <div class="ribbon-group grupo-revisao">
+                <div class="ribbon-content">
+                    <div class="ribbon-row">
+                        <button onclick="adicionarComentario()" style="color: var(--black)"><i class="fas fa-comment-dots"></i></button>
+                        
+                        <div class="color-picker-container">
+                            <button onclick="toggleDropdown(event, 'search-dropdown')" title="Opções de Busca"><i class="fas fa-search"></i><i class="fas fa-chevron-down" style="font-size: 8px;"></i></button>
+                        </div>
+                        
+                    </div>
+                    <div class="ribbon-row">
+                        <button onclick="toggleSpellcheck()" id="btn-spellcheck" title="Corretor"><i class="fas fa-spell-check"></i></button>
+                        <button id="btn-tema" onclick="alternarTema()"><i class="fas fa-desktop"></i></button>
+                    </div>
+                </div>
+                <div class="ribbon-label">Revisão</div>
+            </div>
+        </div>
+
+        <div class="workspace-wrapper">
+            <div class="workspace-container">
+                <div class="workspace" id="workspace">
+                    <div class="page" id="page-0">
+                        <div class="watermark-layer"></div>
+                        <div class="page-header" contenteditable="true" oninput="replicarCabecalho(this)"></div>
+                        <div class="page-content" contenteditable="true" spellcheck="false"></div>
+                        <div class="page-footer">
+                            <span class="footer-text" contenteditable="true"></span>
+                            <span class="page-number">1</span>
+                        </div>
+                        <div class="comment-sidebar"></div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <span id="page-count"><i class="fas fa-file-alt"></i> Pág 1 de 1</span>
+            <span id="word-count">0 palavras</span>
+            <span id="char-count">0 caracteres</span>
+            <span id="auto-save-status"><i class="fas fa-cloud-upload-alt"></i> Local</span>
+            
+            <div class="zoom-controls">
+                <button onclick="toggleMultiPage()" title="Lado a Lado / Empilhado"><i class="fas fa-columns"></i></button>
+                <div style="width: 10px;"></div>
+                <button onclick="alternarTelaCheia()" title="Tela Cheia"><i class="fas fa-expand"></i></button>
+                <button onclick="mudarZoom(-10)"><i class="fas fa-minus"></i></button>
+                <span id="zoom-level" style="width: 45px; text-align: center;">100%</span>
+                <button onclick="mudarZoom(10)"><i class="fas fa-plus"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-box floating-box-ribbon-menu hidden" id="orientacao-floating-box" style="width: 120px;">
+        <div class="floating-box-header" id="orientacao-floating-box-header">
+            <span class="floating-box-close" style="font-size: 10px; cursor: pointer; color: #888; padding-right:5px;" onclick="closeRibbonFloatingBox('orientacao-floating-box')">&#10006;</span>
+        </div>
+        <div class="floating-box-content" style="color: black;">
+            <div class="dropdown-section-title">Orientação</div>
+            <button class="btn-clear-color" onclick="aplicarLayout('orientacao', 'retrato'); closeRibbonFloatingBox('orientacao-floating-box')" style="text-align: left; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;"><i class="fas fa-file-alt"></i> Retrato</button>
+            <button class="btn-clear-color" onclick="aplicarLayout('orientacao', 'paisagem'); closeRibbonFloatingBox('orientacao-floating-box')" style="text-align: left; display: flex; align-items: center; gap: 6px;"><i class="fas fa-file-image"></i> Paisagem</button>
+        </div>
+    </div>
+
+    <div class="floating-box floating-box-ribbon-menu hidden" id="margem-floating-box" style="width: 140px;">
+        <div class="floating-box-header" id="margem-floating-box-header">
+            <span class="floating-box-close" style="font-size: 10px; cursor: pointer; color: #888; padding-right:5px;" onclick="closeRibbonFloatingBox('margem-floating-box')">&#10006;</span>
+        </div>
+        <div class="floating-box-content" style="color: black;">
+            <div class="dropdown-section-title">Margens</div>
+            <button class="btn-clear-color" onclick="aplicarLayout('margem', 'normal'); closeRibbonFloatingBox('margem-floating-box')" style="text-align: left; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;"><i class="fas fa-square"></i> Normais</button>
+            <button class="btn-clear-color" onclick="aplicarLayout('margem', 'estreita'); closeRibbonFloatingBox('margem-floating-box')" style="text-align: left; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;"><i class="far fa-square"></i> Estreitas</button>
+            <button class="btn-clear-color" onclick="aplicarLayout('margem', 'larga'); closeRibbonFloatingBox('margem-floating-box')" style="text-align: left; display: flex; align-items: center; gap: 6px;"><i class="fas fa-compress-arrows-alt"></i> Largas</button>
+        </div>
+    </div>
+
+    <div class="floating-box floating-box-ribbon-menu hidden" id="borda-floating-box" style="width: 140px;">
+        <div class="floating-box-header" id="borda-floating-box-header">
+            <span class="floating-box-close" style="font-size: 10px; cursor: pointer; color: #888; padding-right:5px;" onclick="closeRibbonFloatingBox('borda-floating-box')">&#10006;</span>
+        </div>
+        <div class="floating-box-content" style="color: black;">
+            <div class="dropdown-section-title">Bordas</div>
+            <button class="btn-clear-color" onclick="aplicarLayout('borda', 'none'); closeRibbonFloatingBox('borda-floating-box')" style="text-align: left; margin-bottom: 4px;">Sem Borda</button>
+            <button class="btn-clear-color" onclick="aplicarLayout('borda', '1px solid #333'); closeRibbonFloatingBox('borda-floating-box')" style="text-align: left; margin-bottom: 4px; border: 1px solid #333;">Simples</button>
+            <button class="btn-clear-color" onclick="aplicarLayout('borda', '2px dashed #888'); closeRibbonFloatingBox('borda-floating-box')" style="text-align: left; margin-bottom: 4px; border: 2px dashed #888;">Tracejada</button>
+            <button class="btn-clear-color" onclick="aplicarLayout('borda', '3px double #C3B1E1'); closeRibbonFloatingBox('borda-floating-box')" style="text-align: left; border: 3px double #C3B1E1;">Dupla</button>
+        </div>
+    </div>
+
+    <div class="color-dropdown" id="case-dropdown" style="width: 180px;">
+        <div class="dropdown-section-title">Maiúsculas e Minúsculas</div>
+        <button class="btn-clear-color" onclick="aplicarCaixaTexto('upper')" style="text-align: left; margin-bottom: 4px; font-weight: bold;">MAIÚSCULAS</button>
+        <button class="btn-clear-color" onclick="aplicarCaixaTexto('lower')" style="text-align: left; margin-bottom: 4px;">minúsculas</button>
+        <button class="btn-clear-color" onclick="aplicarCaixaTexto('capitalize')" style="text-align: left; font-style: italic;">Cada Palavra Maiúscula</button>
+    </div>
+
+    <div class="color-dropdown" id="search-dropdown" style="width: 180px;">
+        <div class="dropdown-section-title">Busca e Substituição</div>
+        <button class="btn-clear-color" onclick="abrirModalLocalizarLista()" style="text-align: left; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;"><i class="fas fa-list"></i> Mostrar Lista</button>
+        <button class="btn-clear-color" onclick="abrirModalSubstituir(); document.getElementById('search-dropdown').classList.remove('show');" style="text-align: left; display: flex; align-items: center; gap: 6px;"><i class="fas fa-exchange-alt"></i> Substituir</button>
+    </div>
+
+    <div class="color-dropdown" id="hl-dropdown">
+        <div class="dropdown-section-title">Paleta Pastel</div>
+        <div class="color-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="color-swatch" style="background-color: #FDFD96;" onclick="aplicarCorFundo('#FDFD96')"></button>
+            <button class="color-swatch" style="background-color: #FADADD;" onclick="aplicarCorFundo('#FADADD')"></button>
+            <button class="color-swatch" style="background-color: #AEC6CF;" onclick="aplicarCorFundo('#AEC6CF')"></button>
+            <button class="color-swatch" style="background-color: #77DD77;" onclick="aplicarCorFundo('#77DD77')"></button>
+            <button class="color-swatch" style="background-color: #C3B1E1;" onclick="aplicarCorFundo('#C3B1E1')"></button>
+            <button class="color-swatch" style="background-color: #FFB347;" onclick="aplicarCorFundo('#FFB347')"></button>
+            <button class="color-swatch" style="background-color: #FF6961;" onclick="aplicarCorFundo('#FF6961')"></button>
+            <button class="color-swatch" style="background-color: #98FF98;" onclick="aplicarCorFundo('#98FF98')"></button>
+            <button class="color-swatch" style="background-color: #B4E2D5;" onclick="aplicarCorFundo('#B4E2D5')"></button>
+            <button class="color-swatch" style="background-color: #C6E2E9;" onclick="aplicarCorFundo('#C6E2E9')"></button>
+            <button class="color-swatch" style="background-color: #DAB6FC;" onclick="aplicarCorFundo('#DAB6FC')"></button>
+            <button class="color-swatch" style="background-color: #FFDAB9;" onclick="aplicarCorFundo('#FFDAB9')"></button>
+        </div>
+        <button class="btn-clear-color" onclick="aplicarCorFundo('transparent')">Sem Cor</button>
+    </div>
+
+    <div class="color-dropdown" id="font-dropdown" style="width: 205px;">
+        <div class="dropdown-section-title">Neutros & Azuis</div>
+        <div class="color-grid" style="grid-template-columns: repeat(6, 1fr);">
+            <button class="color-swatch" style="background-color: #000000;" onclick="aplicarCorFonte('#000000')"></button>
+            <button class="color-swatch" style="background-color: #333333;" onclick="aplicarCorFonte('#333333')"></button>
+            <button class="color-swatch" style="background-color: #666666;" onclick="aplicarCorFonte('#666666')"></button>
+            <button class="color-swatch" style="background-color: #999999;" onclick="aplicarCorFonte('#999999')"></button>
+            <button class="color-swatch" style="background-color: #CCCCCC;" onclick="aplicarCorFonte('#CCCCCC')"></button>
+            <button class="color-swatch" style="background-color: #FFFFFF;" onclick="aplicarCorFonte('#FFFFFF')"></button>
+            <button class="color-swatch" style="background-color: #000080;" onclick="aplicarCorFonte('#000080')"></button>
+            <button class="color-swatch" style="background-color: #0000FF;" onclick="aplicarCorFonte('#0000FF')"></button>
+            <button class="color-swatch" style="background-color: #1E90FF;" onclick="aplicarCorFonte('#1E90FF')"></button>
+            <button class="color-swatch" style="background-color: #4682B4;" onclick="aplicarCorFonte('#4682B4')"></button>
+            <button class="color-swatch" style="background-color: #87CEEB;" onclick="aplicarCorFonte('#87CEEB')"></button>
+            <button class="color-swatch" style="background-color: #ADD8E6;" onclick="aplicarCorFonte('#ADD8E6')"></button>
+        </div>
+        <div class="dropdown-section-title">Cores Sólidas</div>
+        <div class="color-grid" style="grid-template-columns: repeat(6, 1fr);">
+            <button class="color-swatch" style="background-color: #FF0000;" onclick="aplicarCorFonte('#FF0000')"></button>
+            <button class="color-swatch" style="background-color: #8B0000;" onclick="aplicarCorFonte('#8B0000')"></button>
+            <button class="color-swatch" style="background-color: #008000;" onclick="aplicarCorFonte('#008000')"></button>
+            <button class="color-swatch" style="background-color: #32CD32;" onclick="aplicarCorFonte('#32CD32')"></button>
+            <button class="color-swatch" style="background-color: #FFA500;" onclick="aplicarCorFonte('#FFA500')"></button>
+            <button class="color-swatch" style="background-color: #FFFF00;" onclick="aplicarCorFonte('#FFFF00')"></button>
+        </div>
+        <div class="dropdown-section-title">Cores Pastéis</div>
+        <div class="color-grid" style="grid-template-columns: repeat(6, 1fr);">
+            <button class="color-swatch" style="background-color: #FDFD96;" onclick="aplicarCorFonte('#FDFD96')"></button>
+            <button class="color-swatch" style="background-color: #FADADD;" onclick="aplicarCorFonte('#FADADD')"></button>
+            <button class="color-swatch" style="background-color: #AEC6CF;" onclick="aplicarCorFonte('#AEC6CF')"></button>
+            <button class="color-swatch" style="background-color: #77DD77;" onclick="aplicarCorFonte('#77DD77')"></button>
+            <button class="color-swatch" style="background-color: #C3B1E1;" onclick="aplicarCorFonte('#C3B1E1')"></button>
+            <button class="color-swatch" style="background-color: #FFB347;" onclick="aplicarCorFonte('#FFB347')"></button>
+        </div>
+        <button class="btn-clear-color" onclick="aplicarCorFonte('#000000')">Automático (Preto)</button>
+    </div>
+
+    <div class="color-dropdown" id="page-color-dropdown" style="width: 175px;">
+        <div class="dropdown-section-title">Cores Básicas</div>
+        <div class="color-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="color-swatch" style="background-color: #ffffff;" onclick="aplicarCorPagina('#ffffff')" title="Branco"></button>
+            <button class="color-swatch" style="background-color: #fdfcfc;" onclick="aplicarCorPagina('#fdfcfc')" title="Gelo"></button>
+            <button class="color-swatch" style="background-color: #000000;" onclick="aplicarCorPagina('#000000')" title="Preto"></button>
+            <button class="color-swatch" style="background-color: #F4DFB6;" onclick="aplicarCorPagina('#F4DFB6')" title="Papiro"></button>
+        </div>
+        <div class="dropdown-section-title">Pastéis Claros</div>
+        <div class="color-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="color-swatch" style="background-color: #fffae6;" onclick="aplicarCorPagina('#fffae6')"></button>
+            <button class="color-swatch" style="background-color: #f0f8ff;" onclick="aplicarCorPagina('#f0f8ff')"></button>
+            <button class="color-swatch" style="background-color: #e6ffe6;" onclick="aplicarCorPagina('#e6ffe6')"></button>
+            <button class="color-swatch" style="background-color: #fff0f5;" onclick="aplicarCorPagina('#fff0f5')"></button>
+        </div>
+        <div class="dropdown-section-title">Pastéis Médios</div>
+        <div class="color-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="color-swatch" style="background-color: #98C1D9;" onclick="aplicarCorPagina('#98C1D9')" title="Azul Médio"></button>
+            <button class="color-swatch" style="background-color: #A3E4D7;" onclick="aplicarCorPagina('#A3E4D7')" title="Verde Médio"></button>
+            <button class="color-swatch" style="background-color: #F5B7B1;" onclick="aplicarCorPagina('#F5B7B1')" title="Rosa Médio"></button>
+            <button class="color-swatch" style="background-color: #F5CBA7;" onclick="aplicarCorPagina('#F5CBA7')" title="Laranja Médio"></button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-localizar-lista">
+        <div class="modal-box" style="width: 350px;">
+            <h3>Localizar no Texto</h3>
+            <input type="text" id="find-only-text" placeholder="Digite para buscar..." style="width: 100%; padding: 8px;">
+            <div id="search-results-list" style="margin-top: 10px; max-height: 220px; overflow-y: auto; background: rgba(0,0,0,0.05); padding: 5px; border-radius: 4px; display: none; border: 1px solid var(--border-color);">
+                </div>
+            <div class="btn-row" style="display: flex; justify-content: flex-end; gap: 5px; margin-top: 10px;">
+                <button onclick="fecharModal('modal-localizar-lista')">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-substituir">
+        <div class="modal-box">
+            <h3>Localizar / Substituir</h3>
+            <input type="text" id="find-text" placeholder="Localizar...">
+            <input type="text" id="replace-text" placeholder="Substituir por...">
+            <div class="btn-row" style="display: flex; justify-content: flex-end; gap: 5px; margin-top: 10px;">
+                <button onclick="fecharModal('modal-substituir')">Cancelar</button>
+                <button onclick="executarSubstituicao()" style="background: var(--pastel-blue);">Substituir</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-simbolos">
+        <div class="modal-box">
+            <h3>Símbolos</h3>
+            <div class="symbols-grid" style="grid-template-columns: repeat(5, 1fr); display: grid; gap: 5px;">
+                <button onclick="inserirTexto('©')">&copy;</button><button onclick="inserirTexto('®')">&reg;</button>
+                <button onclick="inserirTexto('™')">&trade;</button><button onclick="inserirTexto('€')">&euro;</button>
+                <button onclick="inserirTexto('£')">&pound;</button><button onclick="inserirTexto('µ')">&micro;</button>
+                <button onclick="inserirTexto('Ω')">&Omega;</button><button onclick="inserirTexto('∑')">&sum;</button>
+                <button onclick="inserirTexto('π')">&pi;</button><button onclick="inserirTexto('√')">&radic;</button>
+                <button onclick="inserirTexto('∞')">&infin;</button><button onclick="inserirTexto('°')">&deg;</button>
+            </div>
+            <div class="btn-row" style="display: flex; justify-content: flex-end; margin-top: 10px;"><button onclick="fecharModal('modal-simbolos')">Fechar</button></div>
+        </div>
+    </div>
+
+    <script>
+        const workspace = document.getElementById('workspace');
+        let textoMarcaDagua = ""; let cabecalhoGlobal = ""; let pincelAtivo = false; let estiloCopiado = null;
+        let contagemNotas = 1; let capaAtiva = false; let corretorAtivo = false;
+        let paginaAtiva = document.querySelector('.page-content');
+        let multiPageAtivo = false;
+        let mostrarTudoAtivo = false;
+
+        /* --- NOVA SEÇÃO DE JAVASCRIPT PARA MENUS FLUTUANTES NO RIBBON --- */
+        function closeAllRibbonFloatingBoxes() {
+            document.querySelectorAll('.floating-box.floating-box-ribbon-menu').forEach(box => {
+                box.classList.add('hidden');
+            });
+        }
+
+        function toggleRibbonFloatingBox(boxId, triggerElement) {
+            const box = document.getElementById(boxId);
+            const isHidden = box.classList.contains('hidden');
+            closeAllRibbonFloatingBoxes();
+            
+            if (isHidden) {
+                // Posicionar a caixa dinamicamente abaixo do botão antes de mostrar
+                if (triggerElement) {
+                    const rect = triggerElement.getBoundingClientRect();
+                    box.style.top = (rect.bottom + 5) + 'px';
+                    
+                    // Ajustar a posição horizontal para não sair da tela à direita
+                    const boxWidth = box.offsetWidth || parseInt(box.style.width) || 150;
+                    if (rect.left + boxWidth > window.innerWidth) {
+                        box.style.left = (window.innerWidth - boxWidth - 10) + 'px';
+                    } else {
+                        box.style.left = rect.left + 'px';
+                    }
+                }
+                
+                box.classList.remove('hidden');
+                makeDraggable(box);
+            }
+        }
+
+        function closeRibbonFloatingBox(boxId) {
+            document.getElementById(boxId).classList.add('hidden');
+        }
+
+        /* ==============================================================
+           🚀 LÓGICA DE ESPAÇOS VISÍVEIS (NOVO COM CORREÇÃO DE BUG)
+           ============================================================== */
+        function wrapAllSpaces() {
+            const walker = document.createTreeWalker(workspace, NodeFilter.SHOW_TEXT, null, false);
+            const textNodes = [];
+            let node;
+            
+            while (node = walker.nextNode()) {
+                let parent = node.parentNode;
+                if (!parent) continue;
+                if (parent.classList && parent.classList.contains('space-mark')) continue;
+                if (parent.closest('.watermark-layer') || parent.closest('.floating-box-header') || parent.closest('.comment-sidebar')) continue;
+                if (parent.tagName === 'STYLE' || parent.tagName === 'SCRIPT') continue;
+                
+                // CORREÇÃO DO BUG: Ignora nós que são puramente espaçamento invisível/indentação do código fonte
+                if (node.nodeValue.trim() === '' && node.nodeValue.includes('\n')) continue;
+                
+                if (node.nodeValue.match(/[ \u00A0]/)) textNodes.push(node);
+            }
+
+            textNodes.forEach(n => {
+                let val = n.nodeValue;
+                
+                // CORREÇÃO DO BUG: Limpa os espaços residuais de indentação nas pontas do texto
+                if (val.includes('\n')) {
+                    val = val.replace(/\n[ \t]+/g, '\n');
+                    val = val.replace(/[ \t]+\n/g, '\n');
+                }
+                
+                // Se o texto ficou apenas quebras de linha limpas, ignora
+                if (/^[\n]+$/.test(val)) return;
+
+                const fragment = document.createDocumentFragment();
+                const parts = val.split(/([ \u00A0])/);
+                parts.forEach(part => {
+                    if (part === ' ' || part === '\u00A0') {
+                        const span = document.createElement('span');
+                        span.className = 'space-mark';
+                        span.textContent = part; 
+                        fragment.appendChild(span);
+                    } else if (part.length > 0) {
+                        fragment.appendChild(document.createTextNode(part));
+                    }
+                });
+                
+                if (n.parentNode) {
+                    n.parentNode.replaceChild(fragment, n);
+                }
+            });
+        }
+
+        function toggleMostrarTudo() {
+            mostrarTudoAtivo = !mostrarTudoAtivo;
+            
+            // CORREÇÃO: Salva o cursor antes de varrer o texto para evitar que a tela pule
+            const sel = window.getSelection();
+            let savedNode = sel.rangeCount > 0 ? sel.focusNode : null;
+            let savedOffset = sel.rangeCount > 0 ? sel.focusOffset : 0;
+
+            if (mostrarTudoAtivo) {
+                document.body.classList.add('mostrar-tudo-ativo');
+                document.getElementById('btn-mostrar-tudo').classList.add('ativo');
+                wrapAllSpaces();
+            } else {
+                document.body.classList.remove('mostrar-tudo-ativo');
+                document.getElementById('btn-mostrar-tudo').classList.remove('ativo');
+            }
+
+            // CORREÇÃO: Restaura o cursor para você não se perder
+            try {
+                if (savedNode && document.body.contains(savedNode)) {
+                    const newRange = document.createRange();
+                    newRange.setStart(savedNode, savedOffset);
+                    newRange.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(newRange);
+                }
+            } catch(err) {}
+        }
+
+        /* ==============================================================
+           🚀 SISTEMA DE UNDO/REDO GLOBAL (MÁQUINA DE ESTADO ABSOLUTO)
+           ============================================================== */
+        let historyUndo = [];
+        let historyRedo = [];
+        let isRestoringState = false;
+        let historyTimeout;
+
+        // Captura todo o HTML do workspace + a cor de fundo da página (que fica no :root)
+        function saveState() {
+            if (isRestoringState) return;
+            
+            const currentState = {
+                html: workspace.innerHTML,
+                pageColor: document.documentElement.style.getPropertyValue('--user-page-bg') || '#ffffff'
+            };
+            
+            // Só salva se houver diferença real do último estado guardado
+            if (historyUndo.length === 0 || 
+                historyUndo[historyUndo.length - 1].html !== currentState.html || 
+                historyUndo[historyUndo.length - 1].pageColor !== currentState.pageColor) {
+                
+                historyUndo.push(currentState);
+                if (historyUndo.length > 50) historyUndo.shift(); // Limite de 50 passos
+                historyRedo = []; // Digitar algo novo apaga o futuro
+            }
+        }
+
+        // Radar silencioso: observa qualquer mudança de texto, drag'n'drop, bordas, inserções dentro do workspace
+        const workspaceObserver = new MutationObserver(() => {
+            if (!isRestoringState) {
+                clearTimeout(historyTimeout);
+                historyTimeout = setTimeout(saveState, 500); 
+            }
+        });
+
+        function customUndo() {
+            if (historyUndo.length > 1) {
+                isRestoringState = true;
+                
+                const currentState = historyUndo.pop(); // Remove o presente
+                historyRedo.push(currentState); // Joga pro futuro
+                
+                const previousState = historyUndo[historyUndo.length - 1]; // Visualiza o passado
+                
+                workspace.innerHTML = previousState.html;
+                document.documentElement.style.setProperty('--user-page-bg', previousState.pageColor);
+                
+                atualizarEventosGlobais();
+                setTimeout(() => { isRestoringState = false; }, 400); // Aguarda estabilizar a paginação
+            }
+        }
+
+        function customRedo() {
+            if (historyRedo.length > 0) {
+                isRestoringState = true;
+                
+                const nextState = historyRedo.pop(); // Puxa do futuro
+                historyUndo.push(nextState); // Joga pro presente
+                
+                workspace.innerHTML = nextState.html;
+                document.documentElement.style.setProperty('--user-page-bg', nextState.pageColor);
+                
+                atualizarEventosGlobais();
+                setTimeout(() => { isRestoringState = false; }, 400);
+            }
+        }
+
+        /* INICIALIZAÇÃO */
+        window.addEventListener('DOMContentLoaded', () => {
+            const backup = localStorage.getItem('wordPastel_backup');
+            if(backup && confirm("Restaurar a última sessão de trabalho?")) {
+                workspace.innerHTML = backup;
+                atualizarEventosGlobais();
+            }
+            
+            // Inicia o rastreador de Undo/Redo
+            saveState(); 
+            workspaceObserver.observe(workspace, { childList: true, characterData: true, subtree: true, attributes: true });
+        });
+
+        setInterval(() => {
+            localStorage.setItem('wordPastel_backup', workspace.innerHTML);
+            const status = document.getElementById('auto-save-status');
+            status.innerHTML = `<i class="fas fa-check-double" style="color:var(--pastel-green)"></i> Sincronizado`;
+            setTimeout(() => status.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Local`, 3000);
+        }, 10000);
+
+        // ATALHOS GLOBAIS REDIRECIONADOS PARA O CUSTOM UNDO/REDO E MOSTRAR TUDO
+        window.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); customUndo(); }
+            if (e.ctrlKey && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); customRedo(); }
+            if (e.ctrlKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); salvarDocumentoHTML(); }
+            if (e.ctrlKey && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); window.print(); }
+            if (e.ctrlKey && e.shiftKey && (e.key === 'c' || e.key === 'C')) { e.preventDefault(); ativarPincel(); }
+            if (e.ctrlKey && (e.key === '*' || (e.shiftKey && e.key === '8'))) { e.preventDefault(); toggleMostrarTudo(); }
+        });
+
+        function gerarPDFReal() {
+            if (typeof html2pdf === 'undefined') { alert("Erro: Biblioteca PDF offline."); return; }
+            const tempDiv = document.createElement('div');
+            document.querySelectorAll('.page').forEach(p => {
+                const clone = p.cloneNode(true);
+                clone.style.boxShadow = 'none'; clone.style.margin = '0'; clone.style.transform = 'none'; clone.style.zoom = '1';
+                clone.querySelectorAll('.floating-box-header, .comment-sidebar, .comment-mark').forEach(el => {
+                    if(el.classList.contains('comment-mark')) { el.style.backgroundColor = 'transparent'; el.style.border = 'none'; }
+                    else { el.remove(); }
+                });
+                tempDiv.appendChild(clone);
+            });
+            const opt = { margin: 0, filename: 'Documento_Glass.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'cm', format: 'a4', orientation: document.querySelector('.page').classList.contains('paisagem') ? 'landscape' : 'portrait' } };
+            document.getElementById('auto-save-status').innerText = "Processando...";
+            html2pdf().set(opt).from(tempDiv).save().then(() => document.getElementById('auto-save-status').innerText = "Concluído!");
+        }
+
+        workspace.addEventListener('focusin', e => { if (e.target.classList.contains('page-content')) paginaAtiva = e.target; });
+
+        function executarComando(comando, valor = null) {
+            document.execCommand(comando, false, valor);
+            if (paginaAtiva) paginaAtiva.focus(); setTimeout(verificarPaginacao, 50);
+            atualizarBotoesFormatacao();
+        }
+
+        function toggleDropdown(e, id) {
+            e.stopPropagation(); 
+            const dp = document.getElementById(id); 
+            const isShowing = dp.classList.contains('show');
+            document.querySelectorAll('.color-dropdown').forEach(d => d.classList.remove('show'));
+            if (!isShowing) { 
+                const btn = e.currentTarget; 
+                const rect = btn.getBoundingClientRect(); 
+                
+                dp.style.visibility = 'hidden';
+                dp.style.display = 'block'; 
+                const dpWidth = dp.offsetWidth || 180; 
+                dp.style.display = ''; 
+                dp.style.visibility = '';
+
+                dp.style.top = (rect.bottom + 5) + 'px'; 
+                
+                if (rect.left + dpWidth > window.innerWidth) {
+                    dp.style.left = 'auto';
+                    dp.style.right = (window.innerWidth - rect.right) + 'px';
+                } else {
+                    dp.style.left = rect.left + 'px'; 
+                    dp.style.right = 'auto';
+                }
+                
+                dp.classList.add('show'); 
+            }
+        }
+
+        function aplicarCorFundo(cor) { executarComando('hiliteColor', cor); document.getElementById('hl-dropdown').classList.remove('show'); }
+        function aplicarCorFonte(cor) { executarComando('foreColor', cor); document.getElementById('font-dropdown').classList.remove('show'); document.querySelector('.font-color-icon').style.borderBottomColor = cor; }
+        
+        function aplicarCorPagina(cor) { 
+            document.documentElement.style.setProperty('--user-page-bg', cor);
+            document.querySelectorAll('.page').forEach(p => p.style.backgroundColor = ''); 
+            document.getElementById('page-color-dropdown').classList.remove('show'); 
+            saveState(); // Salva manualmente pois a cor do root escapa do observer
+        }
+
+        function aplicarCaixaTexto(tipo) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) {
+                document.getElementById('case-dropdown').classList.remove('show');
+                return;
+            }
+
+            const range = sel.getRangeAt(0);
+            const container = document.createElement('div');
+            container.appendChild(range.cloneContents());
+
+            function transformTextNodes(node) {
+                if (node.nodeType === 3) {
+                    let text = node.nodeValue;
+                    if (tipo === 'upper') {
+                        text = text.toUpperCase();
+                    } else if (tipo === 'lower') {
+                        text = text.toLowerCase();
+                    } else if (tipo === 'capitalize') {
+                        text = text.toLowerCase().replace(/(?:^|\s|-|["'([{])\p{L}/gu, match => match.toUpperCase());
+                    }
+                    node.nodeValue = text;
+                } else {
+                    for (let i = 0; i < node.childNodes.length; i++) {
+                        transformTextNodes(node.childNodes[i]);
+                    }
+                }
+            }
+
+            transformTextNodes(container);
+            document.execCommand('insertHTML', false, container.innerHTML);
+            document.getElementById('case-dropdown').classList.remove('show');
+            setTimeout(verificarPaginacao, 50);
+        }
+
+        window.onclick = function(event) { 
+            if (!event.target.closest('.color-picker-container')) {
+                document.querySelectorAll('.color-dropdown').forEach(d => d.classList.remove('show')); 
+            }
+            // ADICIONADA: Tratamento para não fechar quando clicar DENTRO do menu flutuante
+            if (!event.target.closest('.floating-icon-menu-wrapper') && !event.target.closest('.floating-box-ribbon-menu')) {
+                closeAllRibbonFloatingBoxes();
+            }
+        }
+
+        let paginacaoTimeout;
+        workspace.addEventListener('input', function(e) {
+            if (e.target.classList.contains('page-content')) {
+                clearTimeout(paginacaoTimeout);
+                paginacaoTimeout = setTimeout(verificarPaginacao, 600); 
+                
+                // CORREÇÃO: Limpeza automática para impedir erros de texto preso ao apagar ou digitar
+                const spaceMarks = e.target.querySelectorAll('.space-mark');
+                spaceMarks.forEach(span => {
+                    if (span.textContent === '') {
+                        span.remove(); 
+                    } else if (span.textContent !== ' ' && span.textContent !== '\u00A0') {
+                        const frag = document.createDocumentFragment();
+                        const parts = span.textContent.split(/([ \u00A0])/); 
+                        parts.forEach(part => {
+                            if (part === ' ' || part === '\u00A0') {
+                                const s = document.createElement('span');
+                                s.className = 'space-mark';
+                                s.textContent = part;
+                                frag.appendChild(s);
+                            } else if (part.length > 0) {
+                                frag.appendChild(document.createTextNode(part));
+                            }
+                        });
+                        span.parentNode.replaceChild(frag, span);
+                    }
+                });
+            }
+        });
+
+        workspace.addEventListener('keydown', function(e) {
+            if (!e.target.classList.contains('page-content')) return;
+            const contentAtual = e.target; const paginaAtual = contentAtual.parentElement;
+            
+            // CORREÇÃO: Inserção fluída de espaço para o cursor não agarrar
+            if (mostrarTudoAtivo && e.key === ' ') {
+                e.preventDefault();
+                const sel = window.getSelection();
+                if (sel.rangeCount > 0) {
+                    const range = sel.getRangeAt(0);
+                    const span = document.createElement('span');
+                    span.className = 'space-mark';
+                    span.textContent = ' '; 
+                    
+                    range.deleteContents();
+                    range.insertNode(span);
+                    
+                    const emptyText = document.createTextNode('');
+                    span.after(emptyText);
+                    
+                    range.setStartAfter(emptyText); 
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                    
+                    clearTimeout(paginacaoTimeout);
+                    paginacaoTimeout = setTimeout(verificarPaginacao, 100); 
+                }
+                return;
+            }
+
+            if (e.ctrlKey && e.key === 'h') { e.preventDefault(); abrirModalSubstituir(); }
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault(); const novaPage = criarNovaPagina(paginaAtual.className); paginaAtual.after(novaPage);
+                const selection = window.getSelection(); if(selection.rangeCount > 0) novaPage.querySelector('.page-content').appendChild(selection.getRangeAt(0).extractContents());
+                novaPage.querySelector('.page-content').focus(); atualizarNumeracaoCabecalhos(); return;
+            }
+            if (e.key === 'Backspace' && contentAtual.innerText.trim() === '' && contentAtual.querySelectorAll('img, svg, table, hr, sup').length === 0) {
+                const paginaAnterior = paginaAtual.previousElementSibling;
+                if (paginaAnterior && paginaAnterior.classList.contains('page')) {
+                    e.preventDefault(); paginaAtual.remove(); const contentAnterior = paginaAnterior.querySelector('.page-content'); contentAnterior.focus();
+                    const range = document.createRange(); const sel = window.getSelection();
+                    range.selectNodeContents(contentAnterior); range.collapse(false); sel.removeAllRanges(); sel.addRange(range);
+                    atualizarNumeracaoCabecalhos();
+                }
+            }
+            if (e.key === 'Enter') {
+                clearTimeout(paginacaoTimeout);
+                paginacaoTimeout = setTimeout(verificarPaginacao, 100); 
+            }
+        });
+
+        function inserirCaixaTexto() {
+            const pAtiva = paginaAtiva ? paginaAtiva.parentElement : document.querySelector('.page');
+            const id = 'box-' + Date.now();
+            const boxHTML = `<div class="floating-box" id="${id}" style="top: 150px; left: 150px;"><div class="floating-box-header" id="${id}-header"><span class="floating-box-close" style="font-size: 10px; cursor: pointer; color: #888; padding-right:5px;" onclick="this.parentElement.parentElement.remove()">&#10006;</span></div><div class="floating-box-content" contenteditable="true">Caixa...</div></div>`;
+            pAtiva.insertAdjacentHTML('beforeend', boxHTML);
+            makeDraggable(document.getElementById(id));
+        }
+
+        function makeDraggable(elmnt) {
+            var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            if (document.getElementById(elmnt.id + "-header")) { document.getElementById(elmnt.id + "-header").onmousedown = dragMouseDown; } 
+            else { elmnt.onmousedown = dragMouseDown; }
+            function dragMouseDown(e) { e = e || window.event; e.preventDefault(); pos3 = e.clientX; pos4 = e.clientY; document.onmouseup = closeDragElement; document.onmousemove = elementDrag; }
+            function elementDrag(e) { e = e || window.event; e.preventDefault(); pos1 = pos3 - e.clientX; pos2 = pos4 - e.clientY; pos3 = e.clientX; pos4 = e.clientY; elmnt.style.top = (elmnt.offsetTop - pos2) + "px"; elmnt.style.left = (elmnt.offsetLeft - pos1) + "px"; }
+            function closeDragElement() { document.onmouseup = null; document.onmousemove = null; }
+        }
+
+        function adicionarComentario() {
+            const sel = window.getSelection(); if (!sel.rangeCount || sel.toString().trim() === '') { alert("Selecione texto."); return; }
+            const id = 'comment-' + Date.now();
+            document.execCommand('insertHTML', false, `<mark class="comment-mark" id="mark-${id}">${sel.toString()}</mark>`);
+            const pAtiva = paginaAtiva ? paginaAtiva.parentElement : document.querySelector('.page');
+            let sidebar = pAtiva.querySelector('.comment-sidebar');
+            const cardHTML = `<div class="comment-card" id="card-${id}"><span class="comment-delete" style="position: absolute; top: 5px; right: 5px; color: #999; cursor: pointer; font-size: 12px;" onclick="deletarComentario('${id}')"><i class="fas fa-trash"></i></span><strong>Nota</strong><textarea placeholder="Comentário..."></textarea></div>`;
+            sidebar.insertAdjacentHTML('beforeend', cardHTML);
+        }
+
+        function deletarComentario(id) {
+            const mark = document.getElementById('mark-' + id);
+            if(mark) { mark.outerHTML = mark.innerHTML; } 
+            const card = document.getElementById('card-' + id);
+            if(card) { card.remove(); }
+        }
+
+        function toggleMultiPage() {
+            multiPageAtivo = !multiPageAtivo;
+            if(multiPageAtivo) { workspace.classList.add('side-by-side'); mudarZoom(-20); } 
+            else { workspace.classList.remove('side-by-side'); zoomAtual = 100; mudarZoom(0); }
+        }
+
+        function aplicarLayout(tipo, valor) {
+            document.querySelectorAll('.page').forEach(p => {
+                if (tipo === 'orientacao') { p.classList.remove('paisagem'); if (valor === 'paisagem') p.classList.add('paisagem'); } 
+                else if (tipo === 'margem') { p.classList.remove('margem-estreita', 'margem-larga'); if (valor !== 'normal') p.classList.add('margem-'+valor); } 
+                else if (tipo === 'colunas') { p.classList.remove('coluna-2', 'coluna-3'); if (valor !== '1') p.classList.add('coluna-'+valor); }
+                else if (tipo === 'borda') { p.querySelector('.page-content').style.border = valor !== 'none' ? valor : 'none'; }
+            }); setTimeout(verificarPaginacao, 300); 
+        }
+
+        function criarNovaPagina(classes) {
+            const div = document.createElement('div'); div.className = classes;
+            div.innerHTML = `<div class="watermark-layer"></div><div class="page-header" contenteditable="true" oninput="replicarCabecalho(this)">${cabecalhoGlobal}</div><div class="page-content" contenteditable="true" spellcheck="${corretorAtivo}"></div><div class="page-footer"><span class="footer-text" contenteditable="true"></span><span class="page-number"></span></div><div class="comment-sidebar"></div>`;
+            return div;
+        }
+
+        function verificarPaginacao() {
+            const paginas = document.querySelectorAll('.page');
+            paginas.forEach((pagina, index) => {
+                const content = pagina.querySelector('.page-content');
+                let proximaPagina = pagina.nextElementSibling;
+                let proxContent = proximaPagina ? proximaPagina.querySelector('.page-content') : null;
+                
+                if (proxContent) {
+                    let iteracoesAspirador = 0;
+                    while (content.scrollHeight <= content.clientHeight + 2 && proxContent.firstElementChild && iteracoesAspirador < 30) {
+                        iteracoesAspirador++; 
+                        let bloco = proxContent.firstElementChild;
+                        content.insertBefore(bloco, content.querySelector('.notas-rodape-area') || null);
+                        
+                        if (content.scrollHeight > content.clientHeight + 2) { 
+                            proxContent.prepend(bloco); 
+                            break; 
+                        }
+                    }
+                }
+                
+                let iteracoesEmpurrar = 0;
+                while (content.scrollHeight > content.clientHeight + 2 && iteracoesEmpurrar < 100) {
+                    iteracoesEmpurrar++; 
+                    proximaPagina = pagina.nextElementSibling;
+                    if (!proximaPagina || !proximaPagina.classList.contains('page')) { 
+                        proximaPagina = criarNovaPagina(pagina.className); 
+                        pagina.after(proximaPagina); 
+                        proxContent = proximaPagina.querySelector('.page-content'); 
+                    } else { 
+                        proxContent = proximaPagina.querySelector('.page-content'); 
+                    }
+                    
+                    let moveu = moverUltimoNo(content, proxContent);
+                    if (!moveu) break; 
+                }
+                
+                if (index > 0 && content.innerText.trim() === '' && content.querySelectorAll('img, svg, table, hr, sup, div.floating-box').length === 0) {
+                    pagina.remove();
+                }
+            });
+            atualizarNumeracaoCabecalhos(); atualizarContadores();
+        }
+
+        function moverUltimoNo(contentOrigin, contentDest) {
+            let node = contentOrigin.lastChild;
+            if(node && node.classList && node.classList.contains('notas-rodape-area')) node = node.previousSibling;
+            
+            while (node && (node.nodeType === 3 && node.nodeValue.trim() === '' || node.nodeName === 'BR')) { 
+                let prev = node.previousSibling; 
+                contentOrigin.removeChild(node); 
+                node = prev; 
+            }
+            if (!node) return false;
+
+            if (contentOrigin.childNodes.length === 1 && contentOrigin.scrollHeight > contentOrigin.clientHeight) {
+                return false; 
+            }
+
+            if (node.tagName === 'UL' || node.tagName === 'OL') {
+                let lastLi = node.lastElementChild;
+                if (lastLi) {
+                    let targetList = contentDest.firstElementChild;
+                    if (!targetList || targetList.tagName !== node.tagName) { 
+                        targetList = document.createElement(node.tagName); 
+                        contentDest.prepend(targetList); 
+                    }
+                    targetList.prepend(lastLi); 
+                    if (node.children.length === 0) contentOrigin.removeChild(node); 
+                    return true;
+                }
+            }
+            contentDest.prepend(node);
+            return true;
+        }
+
+        function toggleSpellcheck() {
+            corretorAtivo = !corretorAtivo;
+            document.querySelectorAll('.page-content').forEach(p => p.spellcheck = corretorAtivo);
+            document.getElementById('btn-spellcheck').classList.toggle('ativo');
+            if(paginaAtiva) { let c = paginaAtiva.innerHTML; paginaAtiva.innerHTML = c; }
+        }
+        function toggleCapa() { capaAtiva = !capaAtiva; document.getElementById('btn-capa').classList.toggle('ativo'); atualizarNumeracaoCabecalhos(); }
+        function replicarCabecalho(elemento) { const pAtual = elemento.closest('.page'); const ehPrimeira = Array.from(document.querySelectorAll('.page')).indexOf(pAtual) === 0; if(capaAtiva && ehPrimeira) return; cabecalhoGlobal = elemento.innerHTML; document.querySelectorAll('.page-header').forEach((header, index) => { if (header !== elemento && !(capaAtiva && index === 0)) header.innerHTML = cabecalhoGlobal; }); }
+        function atualizarNumeracaoCabecalhos() { document.querySelectorAll('.page').forEach((pagina, index) => { const numSpan = pagina.querySelector('.page-number'); if(numSpan) numSpan.innerText = index + 1; const wmLayer = pagina.querySelector('.watermark-layer'); if(wmLayer && wmLayer.innerText !== textoMarcaDagua) wmLayer.innerText = textoMarcaDagua; if (index === 0 && capaAtiva) { } else { const h = pagina.querySelector('.page-header'); if(h && h.innerHTML !== cabecalhoGlobal) h.innerHTML = cabecalhoGlobal; } }); }
+        function aplicarEstiloRapido(estilo) { if(!estilo) return; if(estilo === 'normal') { executarComando('removeFormat'); executarComando('fontName', 'Arial'); executarComando('fontSize', 3); } if(estilo === 'titulo') { executarComando('formatBlock', 'H1'); executarComando('fontName', 'Arial'); } if(estilo === 'citacao') { executarComando('formatBlock', 'BLOCKQUOTE'); executarComando('fontName', 'Times New Roman'); executarComando('fontSize', 2); document.querySelectorAll('blockquote').forEach(b => b.style.marginLeft = "4cm"); } if(estilo === 'codigo') { executarComando('fontName', 'Courier New'); document.execCommand('backColor', false, '#f0f0f0'); } }
+        function ajustarMargemParagrafo(tipo, valor) { const sel = window.getSelection(); if (!sel.rangeCount) return; let node = sel.getRangeAt(0).commonAncestorContainer; if (node.nodeType === 3) node = node.parentNode; while (node && node.tagName !== 'P' && node.tagName !== 'DIV' && node.tagName !== 'H1' && node.tagName !== 'H2' && !node.classList?.contains('page-content')) { node = node.parentNode; } if(node && !node.classList?.contains('page-content')) { let current = parseInt(window.getComputedStyle(node)[`margin-${tipo}`]) || 0; node.style[`margin-${tipo}`] = `${current + valor}px`; verificarPaginacao(); } }
+        function atualizarContadores() { let tLong = ''; let tSem = ''; const pags = document.querySelectorAll('.page-content'); const sel = window.getSelection(); if(sel.rangeCount > 0 && sel.toString().length > 0 && paginaAtiva) { let sTxt = sel.toString(); let pSel = sTxt.trim().split(/\s+/).filter(w => w.length > 0).length; let cSel = sTxt.replace(/\n/g, "").length; document.getElementById('word-count').innerText = `${pSel} palavras sel.`; document.getElementById('char-count').innerText = `${cSel} carac. sel.`; } else { pags.forEach(p => { let txt = p.innerText; tLong += txt + " "; tSem += txt.replace(/\s+/g, ""); }); let pal = tLong.trim().split(/\s+/).filter(w => w.length > 0).length; document.getElementById('word-count').innerText = pal + (pal === 1 ? " palavra" : " palavras"); document.getElementById('char-count').innerText = `${tLong.replace(/\n/g, "").length} caracteres`; } document.getElementById('page-count').innerHTML = `<i class="fas fa-file-alt"></i> Pág ${paginaAtiva ? Array.from(pags).indexOf(paginaAtiva) + 1 : 1} de ${pags.length}`; }
+        workspace.addEventListener('click', atualizarContadores); workspace.addEventListener('keyup', atualizarContadores);
+        
+        function atualizarBotoesFormatacao() {
+            const comandos = ['bold', 'italic', 'underline', 'strikeThrough', 'subscript', 'superscript', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull', 'insertUnorderedList', 'insertOrderedList'];
+            comandos.forEach(cmd => {
+                const btn = document.getElementById('btn-' + cmd);
+                if (btn) {
+                    try {
+                        if (document.queryCommandState(cmd)) {
+                            btn.classList.add('format-ativo');
+                        } else {
+                            btn.classList.remove('format-ativo');
+                        }
+                    } catch(e) {}
+                }
+            });
+        }
+        workspace.addEventListener('click', atualizarBotoesFormatacao);
+        workspace.addEventListener('keyup', atualizarBotoesFormatacao);
+
+        workspace.addEventListener('paste', function(e) { 
+            if (!e.target.classList.contains('page-content') && !e.target.classList.contains('floating-box-content')) return; 
+            e.preventDefault(); 
+            let html = (e.clipboardData || window.clipboardData).getData('text/html'); 
+            let text = (e.clipboardData || window.clipboardData).getData('text/plain'); 
+            if (html) { 
+                let tempDiv = document.createElement('div'); tempDiv.innerHTML = html; 
+                tempDiv.querySelectorAll('meta, style, script, link').forEach(tag => tag.remove()); 
+                tempDiv.querySelectorAll('*').forEach(el => { 
+                    let s = el.getAttribute('style'); 
+                    if (s) { el.setAttribute('style', s.replace(/(?:^|\s|;)(position|left|right|top|bottom|white-space|float|transform)\s*:[^;]+;?/gi, '')); } 
+                    if (el.tagName === 'TABLE') { el.style.width = '100%'; el.style.tableLayout = 'fixed'; } 
+                }); 
+                document.execCommand('insertHTML', false, tempDiv.innerHTML); 
+            } else { 
+                document.execCommand('insertHTML', false, text.replace(/\n/g, '<br>')); 
+            } 
+            setTimeout(() => { 
+                verificarPaginacao(); 
+                if (mostrarTudoAtivo) wrapAllSpaces();
+            }, 100); 
+        });
+        
+        function salvarDocumentoHTML() { const blob = new Blob([workspace.innerHTML], { type: 'text/html' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Documento.html'; a.click(); }
+        document.getElementById('file-abrir').addEventListener('change', function(e) { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = function(ev) { workspace.innerHTML = ev.target.result; atualizarEventosGlobais(); }; r.readAsText(file); this.value = ''; });
+        
+        function atualizarEventosGlobais() { 
+            document.querySelectorAll('.page-content, .page-header, .footer-text').forEach(p => p.contentEditable = true); 
+            paginaAtiva = document.querySelector('.page-content'); 
+            atualizarNumeracaoCabecalhos(); 
+            atualizarContadores(); 
+            atualizarBotoesFormatacao(); 
+            document.querySelectorAll('.floating-box').forEach(b => makeDraggable(b)); // Garante que itens arrastáveis funcionem após o Undo/Redo
+            setTimeout(verificarPaginacao, 100); 
+        }
+
+        function exportarWord() { let fullHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body>"; document.querySelectorAll('.page').forEach(p => { fullHtml += `<div>${p.querySelector('.page-content').innerHTML}</div><br clear="all" style="page-break-before:always" />`; }); fullHtml += "</body></html>"; let link = document.createElement('A'); link.href = URL.createObjectURL(new Blob(['\ufeff', fullHtml], { type: 'application/msword' })); link.download = 'Doc.doc'; link.click(); }
+        
+        function abrirModalLocalizarLista() { 
+            document.getElementById('search-dropdown').classList.remove('show'); 
+            document.getElementById('modal-localizar-lista').style.display = 'flex';
+            document.getElementById('find-only-text').focus();
+        }
+
+        document.getElementById('find-only-text').addEventListener('input', function(e) {
+            const termo = this.value;
+            const containerResultados = document.getElementById('search-results-list');
+            containerResultados.innerHTML = '';
+            
+            if (!termo) {
+                containerResultados.style.display = 'none';
+                return;
+            }
+            
+            const termoBaixa = termo.toLowerCase();
+            const pages = document.querySelectorAll('.page-content');
+            let matchCount = 0;
+            let achou = false;
+            
+            containerResultados.style.display = 'block';
+            
+            pages.forEach((page, pageIndex) => {
+                const textoPagina = page.innerText;
+                if (!textoPagina) return;
+                
+                const textoBaixa = textoPagina.toLowerCase();
+                let startIndex = 0;
+                
+                while ((startIndex = textoBaixa.indexOf(termoBaixa, startIndex)) > -1) {
+                    achou = true;
+                    const trechoInicio = Math.max(0, startIndex - 20);
+                    const trechoFim = Math.min(textoPagina.length, startIndex + termo.length + 20);
+                    let trecho = textoPagina.substring(trechoInicio, trechoFim);
+                    
+                    const regex = new RegExp(stringEscapeBusca(termo), 'gi');
+                    trecho = trecho.replace(regex, '<b style="background:var(--pastel-yellow); color:#000; border-radius:2px; padding:0 2px;">$&</b>');
+                    
+                    const div = document.createElement('div');
+                    div.style.padding = '8px'; 
+                    div.style.borderBottom = '1px solid var(--bar-border)'; 
+                    div.style.cursor = 'pointer'; 
+                    div.style.fontSize = '12px';
+                    div.innerHTML = `<strong style="color:var(--pastel-blue)">Pág ${pageIndex + 1}:</strong> ...${trecho}...`;
+                    
+                    const ocorrenciaAtual = matchCount;
+                    
+                    div.onclick = () => {
+                        fecharModal('modal-localizar-lista');
+                        
+                        const sel = window.getSelection();
+                        sel.removeAllRanges();
+                        const primeiraPagina = document.querySelector('.page-content');
+                        if (primeiraPagina) {
+                            const range = document.createRange();
+                            range.setStart(primeiraPagina, 0);
+                            range.collapse(true);
+                            sel.addRange(range);
+                        }
+                        
+                        let ocorrenciasValidas = 0;
+                        
+                        for (let i = 0; i < 1000; i++) {
+                            const encontrou = window.find(termo, false, false, true, false, false, false);
+                            if (!encontrou) break;
+                            
+                            const nodeAtual = window.getSelection().anchorNode;
+                            
+                            if (nodeAtual && nodeAtual.parentElement && nodeAtual.parentElement.closest('.page-content')) {
+                                if (ocorrenciasValidas === ocorrenciaAtual) {
+                                    if (nodeAtual.parentElement.tagName !== 'DIV') {
+                                        nodeAtual.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                    } else {
+                                        const spanCentro = document.createElement('span');
+                                        window.getSelection().getRangeAt(0).insertNode(spanCentro);
+                                        spanCentro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        spanCentro.remove();
+                                        window.find(termo, false, true, true, false, false, false);
+                                    }
+                                    break;
+                                }
+                                ocorrenciasValidas++;
+                            }
+                        }
+                    };
+                    
+                    div.onmouseover = () => div.style.backgroundColor = 'var(--accent-soft, rgba(0,0,0,0.05))';
+                    div.onmouseout = () => div.style.backgroundColor = 'transparent';
+                    
+                    containerResultados.appendChild(div);
+                    
+                    startIndex += termo.length;
+                    matchCount++;
+                    if(matchCount >= 50) break; 
+                }
+            });
+            
+            if(!achou) {
+                containerResultados.innerHTML = '<div style="padding: 10px; font-size: 12px; color: #888;">Nenhuma correspondência encontrada.</div>';
+            }
+        });
+
+        function stringEscapeBusca(string) { 
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); 
+        }
+
+        function abrirModalSubstituir() { document.getElementById('modal-substituir').style.display = 'flex'; }
+        function abrirModalSimbolos() { document.getElementById('modal-simbolos').style.display = 'flex'; }
+        function fecharModal(id) { document.getElementById(id).style.display = 'none'; }
+        
+        function executarSubstituicao() { const f = document.getElementById('find-text').value; const r = document.getElementById('replace-text').value; if(!f) return; document.querySelectorAll('.page-content').forEach(c => c.innerHTML = c.innerHTML.replace(new RegExp(f, 'gi'), r)); fecharModal('modal-substituir'); verificarPaginacao(); }
+        function ativarPincel() { const btn = document.getElementById('btn-pincel'); if(pincelAtivo) { pincelAtivo = false; estiloCopiado = null; btn.classList.remove('ativo'); } else { const sel = window.getSelection(); if(sel.rangeCount > 0 && sel.toString().length > 0) { let n = sel.getRangeAt(0).commonAncestorContainer; if(n.nodeType===3) n = n.parentNode; estiloCopiado = { f: n.face || window.getComputedStyle(n).fontFamily, s: n.size, b: document.queryCommandState('bold'), i: document.queryCommandState('italic') }; pincelAtivo = true; btn.classList.add('ativo'); } } }
+        function gerarSumario() { let s = "<h2>Sumário</h2><ul style='list-style-type:none; padding-left:0;'>"; document.querySelectorAll('.page-content h1, .page-content h2').forEach((t, i) => { t.id = "tit-"+i; s += `<li><a href="#tit-${i}" style="text-decoration:none; color:var(--pastel-blue);">${t.innerText}</a></li>`; }); s += "</ul><hr>"; const p = document.querySelector('.page-content'); if(p) { p.innerHTML = s + p.innerHTML; verificarPaginacao(); } }
+        function definirMarcaDagua() { textoMarcaDagua = prompt("Texto Marca D'água:") || ""; atualizarNumeracaoCabecalhos(); }
+        document.getElementById('file-imagem').addEventListener('change', function(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => executarComando('insertImage', ev.target.result); r.readAsDataURL(f); this.value = ''; });
+        let zoomAtual = 100; function mudarZoom(passo) { zoomAtual = Math.max(50, Math.min(200, zoomAtual + passo)); document.getElementById('zoom-level').innerText = zoomAtual + '%'; workspace.style.zoom = zoomAtual / 100; workspace.style.transform = "none"; workspace.style.marginBottom = '0px'; }
+        function alternarTelaCheia() { !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen(); }
+        
+        let temaAtual = 'claro';
+        function alternarTema() { 
+            const btn = document.getElementById('btn-tema');
+            document.body.classList.remove('dark-mode', 'abyss-mode', 'rosa-mode', 'sol-mode', 'jardim-mode', 'ceu-mode');
+            
+            document.querySelectorAll('.page').forEach(p => p.style.backgroundColor = '');
+
+            if (temaAtual === 'claro') {
+                temaAtual = 'escuro';
+                document.body.classList.add('dark-mode');
+                btn.innerHTML = '<i class="fas fa-moon"></i>';
+            } else if (temaAtual === 'escuro') {
+                temaAtual = 'abismo';
+                document.body.classList.add('abyss-mode');
+                btn.innerHTML = '<i class="fas fa-meteor"></i>';
+            } else if (temaAtual === 'abismo') {
+                temaAtual = 'rosa';
+                document.body.classList.add('rosa-mode');
+                btn.innerHTML = '<i class="fas fa-spa"></i>';
+            } else if (temaAtual === 'rosa') {
+                temaAtual = 'sol';
+                document.body.classList.add('sol-mode');
+                btn.innerHTML = '<i class="fas fa-sun"></i>';
+            } else if (temaAtual === 'sol') {
+                temaAtual = 'jardim';
+                document.body.classList.add('jardim-mode');
+                btn.innerHTML = '<i class="fas fa-leaf"></i>';
+            } else if (temaAtual === 'jardim') {
+                temaAtual = 'ceu';
+                document.body.classList.add('ceu-mode');
+                btn.innerHTML = '<i class="fas fa-cloud"></i>';
+            } else {
+                temaAtual = 'claro';
+                btn.innerHTML = '<i class="fas fa-desktop"></i>';
+            }
+        }
+
+        function mudarTamanhoFonte(passo) {
+            let size = document.queryCommandValue("fontSize") || 3;
+            let novoSize = parseInt(size) + passo;
+            if (novoSize >= 1 && novoSize <= 7) {
+                executarComando('fontSize', novoSize);
+                let select = document.querySelector('select[onchange*="fontSize"]');
+                if(select) {
+                    Array.from(select.options).forEach(opt => {
+                        if(parseInt(opt.value) === novoSize) select.value = opt.value;
+                    });
+                }
+            }
+        }
+
+        function aplicarEspacamentoLinha(valor) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount) return;
+            let node = sel.getRangeAt(0).commonAncestorContainer;
+            if (node.nodeType === 3) node = node.parentNode;
+            while (node && node.tagName !== 'P' && node.tagName !== 'DIV' && node.tagName !== 'LI' && node.tagName !== 'TD' && !node.classList?.contains('page-content')) {
+                node = node.parentNode;
+            }
+            if (node && !node.classList?.contains('page-content')) {
+                node.style.lineHeight = valor;
+                setTimeout(verificarPaginacao, 50);
+            } else {
+                document.execCommand('formatBlock', false, 'DIV');
+                aplicarEspacamentoLinha(valor); 
+            }
+        }
+
+        function inserirTabelaDinamica() {
+            let linhas = prompt("Número de linhas:", "3");
+            let colunas = prompt("Número de colunas:", "3");
+            if (!linhas || !colunas || isNaN(linhas) || isNaN(colunas)) return;
+            let html = '<table style="width:100%; border-collapse:collapse; border: 1px solid #ccc; margin-bottom: 10px;"><tbody>';
+            for (let i = 0; i < linhas; i++) {
+                html += '<tr>';
+                for (let j = 0; j < colunas; j++) {
+                    html += '<td style="border: 1px solid #ccc; padding: 5px; min-width: 50px;">&nbsp;</td>';
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table><p><br></p>';
+            executarComando('insertHTML', html);
+        }
+
+        function inserirForma(tipo) {
+            let html = '';
+            const id = 'forma-' + Date.now();
+            if (tipo === 'retangulo') {
+                html = `<div class="floating-box" id="${id}" style="width: 150px; height: 100px; background-color: var(--pastel-blue); top: 200px; left: 200px; border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);"><div class="floating-box-header" id="${id}-header" style="background:transparent; height:20px;"><span style="cursor:pointer; font-size:12px; float:right; padding:2px 5px;" onclick="this.parentElement.parentElement.remove()">&#10006;</span></div></div>`;
+            } else if (tipo === 'circulo') {
+                html = `<div class="floating-box" id="${id}" style="width: 120px; height: 120px; background-color: var(--pastel-pink); top: 200px; left: 200px; border-radius: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.1);"><div class="floating-box-header" id="${id}-header" style="background:transparent; height:20px; width:80%; margin:0 auto;"><span style="cursor:pointer; font-size:12px; float:right;" onclick="this.parentElement.parentElement.remove()">&#10006;</span></div></div>`;
+            }
+            if (html) {
+                const pAtiva = paginaAtiva ? paginaAtiva.parentElement : document.querySelector('.page');
+                pAtiva.insertAdjacentHTML('beforeend', html);
+                makeDraggable(document.getElementById(id));
+            }
+        }
+
+        function adicionarLink() {
+            let url = prompt("Digite a URL do link (ex: https://google.com):", "https://");
+            if (url) {
+                executarComando('createLink', url);
+            }
+        }
+
+        function inserirNotaRodape() {
+            const pAtiva = paginaAtiva ? paginaAtiva : document.querySelector('.page-content');
+            let areaNotas = pAtiva.querySelector('.notas-rodape-area');
+            if (!areaNotas) {
+                areaNotas = document.createElement('div');
+                areaNotas.className = 'notas-rodape-area';
+                pAtiva.appendChild(areaNotas);
+            }
+            let numero = contagemNotas++;
+            executarComando('insertHTML', `<sup style="color:var(--pastel-blue); font-weight:bold; cursor:pointer;" title="Nota ${numero}">${numero}</sup>`);
+            areaNotas.insertAdjacentHTML('beforeend', `<div contenteditable="true" style="margin-bottom: 3px;"><sup>${numero}</sup> Nota de rodapé...</div>`);
+            setTimeout(verificarPaginacao, 50);
+        }
+
+        function inserirTexto(texto) {
+            executarComando('insertHTML', texto);
+            fecharModal('modal-simbolos');
+        }
+        
+        function ordenarTexto(tipo) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) {
+                alert("Selecione os parágrafos ou itens da lista que deseja ordenar.");
+                return;
+            }
+
+            const range = sel.getRangeAt(0);
+            const container = document.createElement('div');
+            container.appendChild(range.cloneContents());
+
+            let elementos;
+            let containerOriginal = null;
+
+            if (container.querySelector('ul') || container.querySelector('ol')) {
+                containerOriginal = container.querySelector('ul') || container.querySelector('ol');
+                elementos = Array.from(containerOriginal.querySelectorAll('li'));
+            } 
+            else if (container.children.length > 0 && (container.children[0].tagName === 'P' || container.children[0].tagName === 'DIV')) {
+                elementos = Array.from(container.children);
+            } 
+            else {
+                let linhas = container.innerHTML.split(/<br\s*\/?>/i);
+                linhas.sort((a, b) => compararTexto(a.replace(/<[^>]*>?/gm, ''), b.replace(/<[^>]*>?/gm, ''), tipo));
+                document.execCommand('insertHTML', false, linhas.join('<br>'));
+                setTimeout(verificarPaginacao, 50);
+                return;
+            }
+
+            elementos.sort((a, b) => compararTexto(a.textContent, b.textContent, tipo));
+
+            if (containerOriginal) {
+                containerOriginal.innerHTML = '';
+                elementos.forEach(el => containerOriginal.appendChild(el));
+            } else {
+                container.innerHTML = '';
+                elementos.forEach(el => container.appendChild(el));
+            }
+
+            document.execCommand('insertHTML', false, container.innerHTML);
+            setTimeout(verificarPaginacao, 50);
+        }
+
+        function compararTexto(a, b, tipo) {
+            let txtA = a.trim();
+            let txtB = b.trim();
+            
+            if (tipo === 'alpha') {
+                return txtA.localeCompare(txtB, 'pt-BR');
+            } 
+            else if (tipo === 'numeric') {
+                let matchA = txtA.match(/-?\d+(?:[.,]\d+)?/);
+                let matchB = txtB.match(/-?\d+(?:[.,]\d+)?/);
+                
+                let numA = matchA ? parseFloat(matchA[0].replace(',', '.')) : 0;
+                let numB = matchB ? parseFloat(matchB[0].replace(',', '.')) : 0;
+                
+                return numA - numB;
+            }
+            return 0;
+        }
+
+    </script>
+</body>
+</html>
